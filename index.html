@@ -95,6 +95,8 @@ h1 svg{width:1.05em;height:1.05em;flex:none}
 .hw.pen{min-height:250px;padding-bottom:52px;outline:2px dashed var(--line);outline-offset:6px;margin:4px 0}
 .hw canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;color:light-dark(#2b3a55,#cfe0ff);pointer-events:none}
 .hw.pen canvas{pointer-events:auto;cursor:crosshair}
+.twohint{display:none;flex-basis:100%;font-size:13px;opacity:.75}
+@media(pointer:coarse) and (max-width:700px){.twohint{display:block}}
 .hwbar{position:absolute;right:4px;bottom:4px;display:flex;gap:6px;z-index:1}
 .hwbar[hidden]{display:none}
 .hwbar button{min-height:42px;padding:2px 14px;border-radius:10px;border:2px solid var(--sub);background:var(--paper);font-size:15px;font-weight:700}
@@ -158,7 +160,7 @@ details p{margin:6px 0}
     <section class="note" aria-live="polite">
       <div class="ph"><span id="pl">じゅんびちゅう…</span><div class="dots" id="dots"></div></div>
       <div class="q" id="q"></div>
-      <div class="hw" id="hw"><div class="hs" id="hs"></div><canvas id="hwc" aria-label="けいさんを かく ところ"></canvas><small id="hwtip">ゆびや ペンで 計算を かけるよ</small><div class="hwbar" id="hwbar"><button id="hwUndo">もどす</button><button id="hwClr">ぜんぶ けす</button></div></div>
+      <div class="hw" id="hw"><div class="hs" id="hs"></div><canvas id="hwc" aria-label="けいさんを かく ところ"></canvas><small id="hwtip">ゆびや ペンで 計算を かけるよ</small><div class="hwbar" id="hwbar"><button id="hwUndo">もどす</button><button id="hwClr">ぜんぶ けす</button><span class="twohint">2ほんの ゆびで うえ・したに うごかせるよ</span></div></div>
       <div class="fb" id="fb"></div>
     </section>
     <section class="pad" id="pad" aria-label="すうじ">
@@ -573,6 +575,9 @@ cv.addEventListener("pointermove",e=>{
 const penUp=e=>{if(cur&&cur.id===e.pointerId)cur=null};
 cv.addEventListener("pointerup",penUp);cv.addEventListener("pointercancel",penUp);
 const hwRO=new ResizeObserver(()=>sizePen());hwRO.observe(hw);
+/* 書く場所の上では 1 本指は書く用。2 本指でページをスクロールする */
+function twoFinger(el,onStart){let y=null;const mid=e=>(e.touches[0].clientY+e.touches[1].clientY)/2;el.addEventListener("touchstart",e=>{if(e.touches.length===2){y=mid(e);if(onStart)onStart()}},{passive:true});el.addEventListener("touchmove",e=>{if(y===null||e.touches.length<2)return;const n=mid(e);window.scrollBy(0,y-n);y=n;e.preventDefault()},{passive:false});const end=e=>{if(e.touches.length<2)y=null};el.addEventListener("touchend",end);el.addEventListener("touchcancel",end)}
+twoFinger(hw,()=>{if(cur){const i=strokes.indexOf(cur);if(i>=0)strokes.splice(i,1);cur=null;redraw()}});
 $("hwUndo").addEventListener("click",()=>{strokes.pop();redraw()});
 $("hwClr").addEventListener("click",clearPen);
 
