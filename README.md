@@ -8,10 +8,12 @@
 - iPhone は Safari の「ホーム画面に追加」、Android は Chrome の「インストール」でアプリとして置ける。Android 用に、縁を切り取られても欠けないアイコン（maskable）を別に持つ
 - `sw.js` はネットワーク優先のキャッシュ。つながるときは常に最新を取り、つながらないときだけ前回の内容で開く
 
-## フォントの作り直し
+## 更新のしかた
 
-文言に新しい字を足したら、フォントの文字が足りなくなる。Google Fonts の `text=` 指定で、ページに出てくる字だけのフォントを取り直す。
+元は claude.ai のアーティファクト版。画面や問題を直したら、その `index.html` から作り直す。
 
-1. `index.html` から ASCII 以外の文字と ASCII の印字可能文字を集める
-2. `https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&display=swap&text=<URL エンコードした文字>` を Safari の User-Agent で取得する
-3. CSS に書かれた 3 つの woff2 を `fonts/ZenMaruGothic-<太さ>.woff2` として保存する
+```
+python3 build.py <claude.ai 版の index.html>
+```
+
+外部フォントの読み込みを同梱フォントに置きかえ、ホーム画面用の設定と `sw.js` の登録を足す。ページに出てくる字だけのフォント（Zen Maru Gothic 500/700/900）を Google Fonts の `text=` 指定で取り直すので、文言に新しい字を足してもそのまま動く。

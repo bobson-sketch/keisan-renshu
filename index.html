@@ -91,11 +91,16 @@ h1 svg{width:1.05em;height:1.05em;flex:none}
 .fb .fr{font-size:.95em}.fb .mid .fr{font-size:.8em}
 .hana path{fill:none;stroke:var(--red);stroke-width:5;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:1;animation:draw .7s ease-out forwards}
 @keyframes draw{to{stroke-dashoffset:0}}
-.memo{position:relative;border:2px dashed var(--line);border-radius:12px;background:transparent}
-.memo[hidden]{display:none}
-.memo canvas{display:block;width:100%;height:280px;touch-action:none;color:var(--ink)}
-.memo button{position:absolute;right:8px;top:8px;min-height:40px;padding:2px 14px;border-radius:10px;border:2px solid var(--sub);background:var(--paper);font-size:15px;font-weight:700}
-.memo small{position:absolute;left:10px;top:8px;color:var(--sub);font-size:13px;pointer-events:none}
+.hw{position:relative;border-radius:12px}
+.hw.pen{min-height:250px;padding-bottom:52px;outline:2px dashed var(--line);outline-offset:6px;margin:4px 0}
+.hw canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;color:light-dark(#2b3a55,#cfe0ff);pointer-events:none}
+.hw.pen canvas{pointer-events:auto;cursor:crosshair}
+.hwbar{position:absolute;right:4px;bottom:4px;display:flex;gap:6px;z-index:1}
+.hwbar[hidden]{display:none}
+.hwbar button{min-height:42px;padding:2px 14px;border-radius:10px;border:2px solid var(--sub);background:var(--paper);font-size:15px;font-weight:700}
+.hw small{position:absolute;left:4px;top:4px;color:var(--sub);font-size:13px;pointer-events:none;background:var(--paper);padding:0 4px;border-radius:4px}
+.hw small[hidden]{display:none}
+.hsg .cr{height:.85em}
 .pad{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;position:sticky;top:12px}
 .k{min-height:62px;font-size:30px;font-weight:900;border:3px solid var(--ink);border-radius:16px;background:var(--paper);box-shadow:0 4px 0 var(--ink);transition:transform .06s;touch-action:manipulation}
 .k:active:not(:disabled){transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
@@ -135,7 +140,7 @@ details p{margin:6px 0}
 .reset.arm{border-color:var(--red);color:var(--red)}
 .acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
 @media(max-width:720px){.stage{grid-template-columns:minmax(0,1fr)}.pad{position:static;grid-template-columns:repeat(4,minmax(0,1fr))}.pad .wide{grid-column:span 4}.k{min-height:56px}.note{min-height:0}}
-@media(max-width:600px){.top .in{flex-direction:column;align-items:flex-start}.tabs button{padding:4px 11px;font-size:15px}.kinds button{font-size:15px;padding:4px 10px}.memo canvas{height:220px}}
+@media(max-width:600px){.top .in{flex-direction:column;align-items:flex-start}.tabs button{padding:4px 11px;font-size:15px}.kinds button{font-size:15px;padding:4px 10px}.hw.pen{min-height:210px}}
 @media(prefers-reduced-motion:reduce){.hana path{animation:none;stroke-dashoffset:0}.q.shake{animation:none}.k{transition:none}}
 </style>
 </head>
@@ -147,15 +152,14 @@ details p{margin:6px 0}
 <main>
   <div class="band"><div class="in bar2">
     <div class="kinds" id="kinds" role="group" aria-label="もんだいの しゅるい"></div>
-    <div class="tog"><button id="hsBtn" aria-pressed="true">ひっさん</button><button id="memoBtn" aria-pressed="false">メモ</button></div>
+    <div class="tog"><button id="hsBtn" aria-pressed="true">ひっさん</button><button id="penBtn" aria-pressed="true">てがき</button></div>
   </div></div>
   <div class="band"><div class="in stage">
     <section class="note" aria-live="polite">
       <div class="ph"><span id="pl">じゅんびちゅう…</span><div class="dots" id="dots"></div></div>
       <div class="q" id="q"></div>
-      <div class="hs" id="hs"></div>
+      <div class="hw" id="hw"><div class="hs" id="hs"></div><canvas id="hwc" aria-label="けいさんを かく ところ"></canvas><small id="hwtip">ゆびや ペンで 計算を かけるよ</small><div class="hwbar" id="hwbar"><button id="hwUndo">もどす</button><button id="hwClr">ぜんぶ けす</button></div></div>
       <div class="fb" id="fb"></div>
-      <div class="memo" id="memoWrap" hidden><small>ここに 計算を かいてね</small><canvas id="memo"></canvas><button id="memoClr">けす</button></div>
     </section>
     <section class="pad" id="pad" aria-label="すうじ">
       <button class="k" data-k="7">7</button><button class="k" data-k="8">8</button><button class="k" data-k="9">9</button>
@@ -175,7 +179,7 @@ details p{margin:6px 0}
     <div class="card"><details><summary>おうちの方へ</summary>
       <p>小学3年の計算をひととおり練習できます。小数（1/10の位）のたし算・ひき算、3〜4けたの筆算、かけ算（九九〜3けた×2けた）、わり算（九九・あまりあり・何十÷1けた）、分数（同じ分母のたし算・ひき算）、□を使った式、長さ・重さ・時間の単位です。上の「しゅるい」で出す問題をしぼれます。</p>
       <p>1回まちがえるとヒントを出して、もう一度答えられます。2回まちがえると答えと解き方を表示します。小数では「0.1がいくつ分」と小数点をそろえた筆算で説明します。</p>
-      <p>「ひっさん」をオンにすると、たし算・ひき算・かけ算を縦の筆算で表示します。「メモ」は指やペンで書ける計算用紙です。</p>
+      <p>「ひっさん」をオンにすると、たし算・ひき算・かけ算を縦の筆算で表示します。「てがき」がオンのときは、筆算のところに指やペンで途中の計算を書けます（くり上がりの小さい数や、2けた×2けたの途中の答えなど）。筆算がない問題では、同じ場所が計算用紙になります。</p>
       <p id="store">記録を読みこんでいます…</p>
       <button class="reset" id="reset">記録をすべて消す</button>
     </details></div>
@@ -335,8 +339,8 @@ const HANA=(()=>{let p=[];for(let k=0;k<=90;k++){const t=k/90*Math.PI*2*2.3,r=3+
 const hanaSvg=()=>`<svg class="hana" viewBox="0 0 100 100" aria-hidden="true"><path pathLength="1" d="${HANA}"/></svg>`;
 
 /* ---------- prefs ---------- */
-let P={unit:"sho",kinds:{},hs:true,memo:false};
-try{const s=JSON.parse(localStorage.getItem("keisan-prefs")||"null");if(s){if(s.unit==="weak"||UNITS.some(u=>u.id===s.unit))P.unit=s.unit;if(s.kinds&&typeof s.kinds==="object")P.kinds=s.kinds;P.hs=s.hs!==false;P.memo=!!s.memo}}catch(e){}
+let P={unit:"sho",kinds:{},hs:true,pen:true};
+try{const s=JSON.parse(localStorage.getItem("keisan-prefs")||"null");if(s){if(s.unit==="weak"||UNITS.some(u=>u.id===s.unit))P.unit=s.unit;if(s.kinds&&typeof s.kinds==="object")P.kinds=s.kinds;P.hs=s.hs!==false;P.pen=s.pen!==false}}catch(e){}
 const savePrefs=()=>{try{localStorage.setItem("keisan-prefs",JSON.stringify(P))}catch(e){}};
 const unitOf=id=>UNITS.find(u=>u.id===id);
 const enabled=u=>{const all=u.kinds.map(k=>k[0]),s=(P.kinds[u.id]||[]).filter(k=>all.includes(k));return s.length?s:all};
@@ -403,7 +407,7 @@ function newRound(){
 }
 function setupQ(){
   const it=S.list[S.i];S.q=K[it.k].m(it.p);S.v=S.q.ans.map(()=>"");S.af=0;S.tries=0;S.ph="ask";S.msg="";S.mine=null;
-  clearMemo();
+  clearPen();
 }
 function record(first){
   const it=S.list[S.i],d=today(),dd=rec.days[d]||{o:0,n:0},kk=rec.kinds[it.k]||{o:0,n:0};
@@ -447,8 +451,8 @@ const shake=()=>{const el=$("q");el.classList.remove("shake");void el.offsetWidt
 /* ---------- hissan ---------- */
 function hiss(h,show){
   const f=h.dec?fmtD:String,res=h.op==="+"?h.a+h.b:h.op==="-"?h.a-h.b:h.a*h.b;
-  const rows=[{s:f(h.a)},{s:f(h.b),sg:SYM[h.op]}];
-  if(show&&h.op==="*"&&h.b>=10){rows.push({s:String(h.a*(h.b%10)),ln:1,pp:1});rows.push({s:String(h.a*Math.floor(h.b/10)),sh:1,pp:1});rows.push({s:String(res),ln:1,an:1})}
+  const rows=[{s:"",cr:1},{s:f(h.a)},{s:f(h.b),sg:SYM[h.op]}];
+  if(h.op==="*"&&h.b>=10){rows.push({s:show?String(h.a*(h.b%10)):"",ln:1,pp:1});rows.push({s:show?String(h.a*Math.floor(h.b/10)):"",sh:1,pp:1});rows.push({s:show?String(res):"",ln:1,an:1})}
   else rows.push({s:show?f(res):"",ln:1,an:1,z:show&&h.dec&&res%10===0});
   const ip=s=>s.split(".")[0];
   let iw=String(Math.floor(h.dec?res/10:res)).length;
@@ -459,7 +463,7 @@ function hiss(h,show){
     if(r.sg)c[0]=r.sg;
     for(let k=0;k<i.length;k++)c[iw-sh-k]=i[i.length-1-k];
     if(h.dec&&r.s!==""){if(d!==undefined){c[iw+1]=".";c[iw+2]=d}else if(r.z){c[iw+1]=".";c[iw+2]="0"}}
-    html+=c.map((x,k)=>`<span class="${[r.ln?"ln":"",r.an?"an":"",r.pp?"pp":"",r.z&&k>iw?"x":""].join(" ").trim()}">${x}</span>`).join("");
+    html+=c.map((x,k)=>`<span class="${[r.ln?"ln":"",r.an?"an":"",r.pp?"pp":"",r.cr?"cr":"",r.z&&k>iw?"x":""].join(" ").trim()}">${x}</span>`).join("");
   });
   return`<div class="hsg" role="img" aria-label="ひっさん" style="grid-template-columns:var(--cw) repeat(${iw},var(--cw))${h.dec?" .42em var(--cw)":""}">${html}</div>`;
 }
@@ -476,8 +480,7 @@ function renderKinds(){
 }
 function render(){
   renderTabs();renderKinds();
-  $("hsBtn").setAttribute("aria-pressed",String(P.hs));$("memoBtn").setAttribute("aria-pressed",String(P.memo));
-  const mw=$("memoWrap"),was=mw.hidden;mw.hidden=!P.memo||!S||S.empty||S.done;if(was&&!mw.hidden)sizeMemo();
+  $("hsBtn").setAttribute("aria-pressed",String(P.hs));$("penBtn").setAttribute("aria-pressed",String(P.pen));
   renderQ();renderRec();
 }
 function renderQ(){
@@ -485,7 +488,7 @@ function renderQ(){
   $("dots").innerHTML=S&&!S.empty?S.list.map((_,k)=>`<i class="${k<S.res.length?S.res[k]:(k===S.i&&!S.done?"cur":"")}"></i>`).join(""):"";
   document.querySelectorAll("#pad .k[data-k]").forEach(b=>{b.disabled=!S||S.empty||S.done||S.ph!=="ask"||(b.dataset.k==="."&&!S.q.dec)});
   if(!S||S.empty){
-    $("pl").textContent="にがて";$("q").innerHTML=`<p style="font-size:24px;margin:0">にがての もんだいは ありません。</p>`;$("hs").innerHTML="";
+    $("pl").textContent="にがて";$("q").innerHTML=`<p style="font-size:24px;margin:0">にがての もんだいは ありません。</p>`;$("hs").innerHTML="";setPen(false);
     $("fb").innerHTML=`<p>まちがえた もんだいが ここに たまります。ほかの たんげんで れんしゅう しよう。</p>`;
     go.textContent="こたえる";go.disabled=true;nf.hidden=true;return;
   }
@@ -494,7 +497,7 @@ function renderQ(){
     const good=S.res.filter(x=>x==="ok").length,sec=Math.round((S.t1-S.t0)/1000);
     $("pl").textContent="けっか";
     $("q").innerHTML=`<span class="big">${good}</span><span class="u"> / ${S.res.length} もん せいかい</span>`;
-    $("hs").innerHTML="";
+    $("hs").innerHTML="";setPen(false);clearPen();
     $("fb").innerHTML=`${good===S.res.length?`<div class="res">${hanaSvg()}ぜんもん せいかい！</div>`:`<p class="mid">${good>=8?"よく できました！":"よく がんばったね！"}</p>`}
       <p>かかった 時間: ${Math.floor(sec/60)}分${sec%60}秒　（2回目で せいかい: ${S.res.filter(x=>x==="ok2").length}もん）</p>
       ${rec.weak.length?`<div class="acts"><button class="btn alt" id="toWeak">にがてを やる（${rec.weak.length}もん）</button></div>`:""}`;
@@ -509,6 +512,7 @@ function renderQ(){
     b.setAttribute("aria-label",`こたえ ${i+1}: ${b.textContent||"から"}`);
   });
   $("hs").innerHTML=q.hs&&(P.hs||S.ph==="shown")?hiss(q.hs,S.ph==="shown"):"";
+  setPen(P.pen);$("hwtip").hidden=!P.pen||!!$("hs").innerHTML||strokes.length>0;
   let fb="";
   if(S.ph==="ok")fb=`<div class="res">${S.tries?"":hanaSvg()}せいかい！${S.tries?"（2回目）":""}</div>${q.note(S.v)?`<p>${q.note(S.v)}</p>`:""}${S.tries?`<div class="ex">${q.ex}</div>`:""}`;
   else if(S.ph==="shown")fb=`<p class="mid">こたえは ${q.at(q.ans)}</p><p>きみの こたえ: ${q.at(S.mine)}</p><div class="ex">${q.ex}</div>`;
@@ -528,24 +532,56 @@ function renderRec(){
   $("wcount").textContent=String(rec.weak.length);$("goWeak").disabled=!rec.weak.length;
 }
 
-/* ---------- memo ---------- */
-const cv=$("memo"),cx=cv.getContext("2d");let pen=null;
-function sizeMemo(){const r=cv.getBoundingClientRect();if(!r.width)return;const d=window.devicePixelRatio||1;cv.width=Math.round(r.width*d);cv.height=Math.round(r.height*d);cx.setTransform(d,0,0,d,0,0);cx.lineCap="round";cx.lineJoin="round";cx.lineWidth=3;cx.strokeStyle=getComputedStyle(cv).color}
-function clearMemo(){cx.save();cx.setTransform(1,0,0,1,0,0);cx.clearRect(0,0,cv.width,cv.height);cx.restore()}
+/* ---------- handwriting over the hissan ---------- */
+const hw=$("hw"),cv=$("hwc"),cx=cv.getContext("2d");
+let strokes=[],cur=null,penSeen=false;
+function setPen(on){hw.classList.toggle("pen",on);$("hwbar").hidden=!on;if(on)sizePen()}
+function sizePen(){
+  const r=cv.getBoundingClientRect(),d=window.devicePixelRatio||1,w=Math.round(r.width*d),h=Math.round(r.height*d);
+  if(!r.width||(cv.width===w&&cv.height===h))return;
+  cv.width=w;cv.height=h;redraw();
+}
+function line(st){
+  const p=st.p;if(!p.length)return;
+  cx.beginPath();cx.moveTo(p[0][0],p[0][1]);
+  if(p.length===1)cx.lineTo(p[0][0]+.1,p[0][1]+.1);
+  for(let i=1;i<p.length;i++)cx.lineTo(p[i][0],p[i][1]);
+  cx.stroke();
+}
+function redraw(){
+  const d=window.devicePixelRatio||1;
+  cx.setTransform(1,0,0,1,0,0);cx.clearRect(0,0,cv.width,cv.height);cx.setTransform(d,0,0,d,0,0);
+  cx.lineCap="round";cx.lineJoin="round";cx.lineWidth=3.2;cx.strokeStyle=getComputedStyle(cv).color;
+  strokes.forEach(line);
+}
+function clearPen(){strokes=[];cur=null;redraw();if(S&&!S.done)$("hwtip").hidden=!P.pen||!!$("hs").innerHTML}
 const mp=e=>{const r=cv.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
-cv.addEventListener("pointerdown",e=>{pen=e.pointerId;try{cv.setPointerCapture(e.pointerId)}catch(x){}cx.strokeStyle=getComputedStyle(cv).color;const[x,y]=mp(e);cx.beginPath();cx.moveTo(x,y);cx.lineTo(x+.1,y+.1);cx.stroke();e.preventDefault()});
-cv.addEventListener("pointermove",e=>{if(pen!==e.pointerId)return;const[x,y]=mp(e);cx.lineTo(x,y);cx.stroke();e.preventDefault()});
-const penUp=e=>{if(pen===e.pointerId)pen=null};
+cv.addEventListener("pointerdown",e=>{
+  if(e.pointerType==="pen")penSeen=true;
+  else if(penSeen&&e.pointerType==="touch")return; /* Apple Pencil を使うときは、手のひらのタッチを無視する */
+  if(cur)return;
+  try{cv.setPointerCapture(e.pointerId)}catch(x){}
+  cur={id:e.pointerId,p:[mp(e)]};strokes.push(cur);$("hwtip").hidden=true;redraw();e.preventDefault();
+});
+cv.addEventListener("pointermove",e=>{
+  if(!cur||cur.id!==e.pointerId)return;
+  const evs=e.getCoalescedEvents?e.getCoalescedEvents():[e];
+  const r=cv.getBoundingClientRect();
+  for(const ev of evs.length?evs:[e]){const q=[ev.clientX-r.left,ev.clientY-r.top],l=cur.p[cur.p.length-1];cx.beginPath();cx.moveTo(l[0],l[1]);cx.lineTo(q[0],q[1]);cx.stroke();cur.p.push(q)}
+  e.preventDefault();
+});
+const penUp=e=>{if(cur&&cur.id===e.pointerId)cur=null};
 cv.addEventListener("pointerup",penUp);cv.addEventListener("pointercancel",penUp);
-const memoRO=new ResizeObserver(()=>{if(!$("memoWrap").hidden&&cv.width!==Math.round(cv.getBoundingClientRect().width*(window.devicePixelRatio||1)))sizeMemo()});memoRO.observe(cv);
-$("memoClr").addEventListener("click",clearMemo);
+const hwRO=new ResizeObserver(()=>sizePen());hwRO.observe(hw);
+$("hwUndo").addEventListener("click",()=>{strokes.pop();redraw()});
+$("hwClr").addEventListener("click",clearPen);
 
 /* ---------- events ---------- */
 $("tabs").addEventListener("click",e=>{const b=e.target.closest("button");if(!b||b.dataset.u===P.unit)return;P.unit=b.dataset.u;savePrefs();newRound()});
 $("kinds").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const u=unitOf(P.unit),en=enabled(u),k=b.dataset.k;
   const nx=en.includes(k)?en.filter(x=>x!==k):[...en,k];if(!nx.length)return;P.kinds[u.id]=nx;savePrefs();newRound()});
 $("hsBtn").addEventListener("click",()=>{P.hs=!P.hs;savePrefs();render()});
-$("memoBtn").addEventListener("click",()=>{P.memo=!P.memo;savePrefs();render()});
+$("penBtn").addEventListener("click",()=>{P.pen=!P.pen;savePrefs();render()});
 $("pad").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;if(b.id==="go")submit();else if(b.dataset.k)press(b.dataset.k)});
 $("q").addEventListener("click",e=>{const b=e.target.closest(".box");if(!b||!S||S.ph!=="ask")return;S.af=+b.dataset.f;renderQ()});
 $("fb").addEventListener("click",e=>{if(e.target.closest("#toWeak")){P.unit="weak";savePrefs();newRound()}});
