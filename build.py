@@ -20,7 +20,7 @@ HEAD = """<meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" href="icon-192.png">
 <link rel="stylesheet" href="fonts/fonts.css">
 """
-SW = 'if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(()=>{});\n'
+SW = 'if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});\ntry{if(sessionStorage.getItem("manabi")){const a=document.createElement("a");a.href="/manabi/";a.textContent="← まなびに もどる";a.style.cssText="display:flex;align-items:center;min-height:44px;padding:0 16px;background:#ffc94d;color:#3b2a06;font-weight:700;font-size:16px;text-decoration:none";document.body.prepend(a)}}catch(e){}\n'
 
 src = open(sys.argv[1], encoding="utf-8").read()
 s = src[:src.index('<meta name="viewport"')] + HEAD + src[src.index("<style>"):]
