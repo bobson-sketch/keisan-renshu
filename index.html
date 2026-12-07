@@ -95,9 +95,10 @@ h1 svg{width:1.05em;height:1.05em;flex:none}
 .hw.pen{min-height:250px;padding-bottom:52px;outline:2px dashed var(--line);outline-offset:6px;margin:4px 0}
 .hw canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;touch-action:pinch-zoom;color:light-dark(#2b3a55,#cfe0ff);pointer-events:none}
 .hw.pen canvas{pointer-events:auto;cursor:crosshair}
-.twohint{display:none;flex-basis:100%;font-size:13px;opacity:.75}
+.twohint{display:none;margin:0;font-size:13px;opacity:.75;text-align:right}
 @media(pointer:coarse) and (max-width:700px){.twohint{display:block}}
 @supports not (touch-action:pinch-zoom){.tz{display:none}}
+.hw:not(.pen)+.twohint{display:none}
 .hwbar{position:absolute;right:4px;bottom:4px;display:flex;gap:6px;z-index:1}
 .hwbar[hidden]{display:none}
 .hwbar button{min-height:42px;padding:2px 14px;border-radius:10px;border:2px solid var(--sub);background:var(--paper);font-size:15px;font-weight:700}
@@ -161,7 +162,7 @@ details p{margin:6px 0}
     <section class="note" aria-live="polite">
       <div class="ph"><span id="pl">じゅんびちゅう…</span><div class="dots" id="dots"></div></div>
       <div class="q" id="q"></div>
-      <div class="hw" id="hw"><div class="hs" id="hs"></div><canvas id="hwc" aria-label="けいさんを かく ところ"></canvas><small id="hwtip">ゆびや ペンで 計算を かけるよ</small><div class="hwbar" id="hwbar"><button id="hwUndo">もどす</button><button id="hwClr">ぜんぶ けす</button><span class="twohint">2ほんの ゆびで うごかせるよ<span class="tz">。ひろげると おおきく なるよ</span></span></div></div>
+      <div class="hw" id="hw"><div class="hs" id="hs"></div><canvas id="hwc" aria-label="けいさんを かく ところ"></canvas><small id="hwtip">ゆびや ペンで 計算を かけるよ</small><div class="hwbar" id="hwbar"><button id="hwUndo">もどす</button><button id="hwClr">ぜんぶ けす</button></div></div><p class="twohint">2ほんの ゆびで うごかせるよ<span class="tz">。ひろげると おおきく なるよ</span></p>
       <div class="fb" id="fb"></div>
     </section>
     <section class="pad" id="pad" aria-label="すうじ">
