@@ -92,14 +92,14 @@ h1 svg{width:1.05em;height:1.05em;flex:none}
 .hana path{fill:none;stroke:var(--red);stroke-width:5;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:1;animation:draw .7s ease-out forwards}
 @keyframes draw{to{stroke-dashoffset:0}}
 .hw{position:relative;border-radius:12px}
-.hw.pen{min-height:250px;padding-bottom:52px;outline:2px dashed var(--line);outline-offset:6px;margin:4px 0}
+.hw.pen{min-height:250px;padding-bottom:40px;outline:2px dashed var(--line);outline-offset:6px;margin:4px 0}
 .hw canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;touch-action:pinch-zoom;color:light-dark(#2b3a55,#cfe0ff);pointer-events:none}
 .hw.pen canvas{pointer-events:auto;cursor:crosshair}
-.twohint{display:none;margin:0;font-size:13px;opacity:.75;text-align:right}
+.twohint{display:none;margin:-8px 0 0;font-size:13px;opacity:.75;text-align:right}
 @media(pointer:coarse) and (max-width:700px){.twohint{display:block}}
 @supports not (touch-action:pinch-zoom){.tz{display:none}}
-.hw:not(.pen)+.twohint{display:none}
-.hwbar{position:absolute;right:4px;bottom:4px;display:flex;gap:6px;z-index:1}
+.hwbar[hidden]+.twohint{display:none}
+.hwbar{display:flex;justify-content:flex-end;gap:8px}
 .hwbar[hidden]{display:none}
 .hwbar button{min-height:42px;padding:2px 14px;border-radius:10px;border:2px solid var(--sub);background:var(--paper);font-size:15px;font-weight:700}
 .hw small{position:absolute;left:4px;top:4px;color:var(--sub);font-size:13px;pointer-events:none;background:var(--paper);padding:0 4px;border-radius:4px}
@@ -144,7 +144,7 @@ details p{margin:6px 0}
 .reset.arm{border-color:var(--red);color:var(--red)}
 .acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
 @media(max-width:720px){.stage{grid-template-columns:minmax(0,1fr)}.pad{position:static;grid-template-columns:repeat(4,minmax(0,1fr))}.pad .wide{grid-column:span 4}.k{min-height:56px}.note{min-height:0}}
-@media(max-width:600px){.top .in{flex-direction:column;align-items:flex-start}.tabs button{padding:4px 11px;font-size:15px}.kinds button{font-size:15px;padding:4px 10px}.hw.pen{min-height:210px}}
+@media(max-width:600px){.top .in{flex-direction:column;align-items:flex-start}.tabs button{padding:4px 11px;font-size:15px}.kinds button{font-size:15px;padding:4px 10px}.hw.pen{min-height:280px}}
 @media(prefers-reduced-motion:reduce){.hana path{animation:none;stroke-dashoffset:0}.q.shake{animation:none}.k{transition:none}}
 </style>
 </head>
@@ -162,7 +162,7 @@ details p{margin:6px 0}
     <section class="note" aria-live="polite">
       <div class="ph"><span id="pl">じゅんびちゅう…</span><div class="dots" id="dots"></div></div>
       <div class="q" id="q"></div>
-      <div class="hw" id="hw"><div class="hs" id="hs"></div><canvas id="hwc" aria-label="けいさんを かく ところ"></canvas><small id="hwtip">ゆびや ペンで 計算を かけるよ</small><div class="hwbar" id="hwbar"><button id="hwUndo">もどす</button><button id="hwClr">ぜんぶ けす</button></div></div><p class="twohint">2ほんの ゆびで うごかせるよ<span class="tz">。ひろげると おおきく なるよ</span></p>
+      <div class="hw" id="hw"><div class="hs" id="hs"></div><canvas id="hwc" aria-label="けいさんを かく ところ"></canvas><small id="hwtip">ゆびや ペンで 計算を かけるよ</small></div><div class="hwbar" id="hwbar"><button id="hwUndo">もどす</button><button id="hwClr">ぜんぶ けす</button></div><p class="twohint">2ほんの ゆびで うごかせるよ<span class="tz">。ひろげると おおきく なるよ</span></p>
       <div class="fb" id="fb"></div>
     </section>
     <section class="pad" id="pad" aria-label="すうじ">
