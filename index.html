@@ -60,7 +60,7 @@ h1 svg{width:1.05em;height:1.05em;flex:none}
 .held{pointer-events:none;opacity:.55;transition:opacity .2s}
 .tm{display:block;height:5px;width:100%;border-radius:3px;background:var(--red);opacity:.45;margin:8px 0 2px;animation:tm linear forwards}@keyframes tm{to{width:0}}
 .dots i.r{border-style:dashed}
-.re{display:inline-block;padding:1px 12px;border-radius:99px;background:var(--red);color:#fff;font-weight:900;font-size:15px}
+.re{display:inline-block;padding:1px 12px;border-radius:99px;background:var(--red);color:#fff;font-weight:900;font-size:15px}.re.rv{background:#2f7de1}
 .gold{margin:6px 0 10px;padding:8px 14px;border-radius:16px;background:light-dark(#fff3c4,#4a3a08);border:3px solid #e8b400}.gold b{display:block;font-size:22px;font-weight:900}.gold p{margin:2px 0}
 .dots i.ng{border-color:var(--sub);background:repeating-linear-gradient(45deg,var(--line) 0 3px,var(--paper) 3px 6px)}
 .q{font-size:clamp(32px,5.2vw,52px);font-weight:900;line-height:1.7;font-variant-numeric:tabular-nums;word-break:keep-all;overflow-wrap:anywhere;padding-top:6px}
@@ -184,7 +184,7 @@ details p{margin:6px 0}
     <div class="card"><h2>きょうの せいかい</h2><div class="today"><b id="tok">0</b>もん<span id="tall"></span></div><p class="note2">1回目で せいかいした 数。10もんで はなまる。</p></div>
     <div class="card"><h2>この1しゅうかん</h2><div class="week" id="wkd"></div></div>
     <div class="card"><h2>たんげんごとの せいかい</h2><div class="prog" id="pg"></div></div>
-    <div class="card"><h2>にがて</h2><div class="wk"><span><b id="wcount">0</b> もん</span><button class="btn alt" id="goWeak">にがてを やる</button></div><p class="note2">まちがえた もんだいが たまります。2回 つづけて 1回目で せいかいすると きえます。</p></div>
+    <div class="card"><h2>にがて</h2><div class="wk"><span><b id="wcount">0</b> もん</span><button class="btn alt" id="goWeak">にがてを やる</button></div><p class="note2">まちがえた もんだいが たまります。2回 つづけて 1回目で せいかいすると きえます。まちがえた つぎの 日から、ふつうの 回にも「ふくしゅう」として 3もんまで まざります。</p></div>
     <div class="card"><details><summary>おうちの方へ</summary>
       <p>小学3年の計算をひととおり練習できます。小数（1/10の位）のたし算・ひき算、3〜4けたの筆算、かけ算（九九〜3けた×2けた）、わり算（九九・あまりあり・何十÷1けた）、分数（同じ分母のたし算・ひき算）、□を使った式、長さ・重さ・時間の単位です。上の「しゅるい」で出す問題をしぼれます。</p>
       <p>1回まちがえるとヒントを出して、もう一度答えられます。2回まちがえると答えと解き方を表示します。小数では「0.1がいくつ分」と小数点をそろえた筆算で説明します。</p>
@@ -358,7 +358,7 @@ const enabled=u=>{const all=u.kinds.map(k=>k[0]),s=(P.kinds[u.id]||[]).filter(k=
 const LS="keisan-rec-v1";
 const norm=r=>{const ok=x=>x&&typeof x==="object"&&!Array.isArray(x);
   const o={v:1,days:ok(r&&r.days)?r.days:{},kinds:ok(r&&r.kinds)?r.kinds:{},gd:ok(r&&r.gd)?r.gd:{},weak:[],updated:(r&&+r.updated)||0};
-  if(r&&Array.isArray(r.weak))o.weak=r.weak.filter(w=>w&&K[w.k]&&Array.isArray(w.p)).map(w=>({k:w.k,p:w.p,s:+w.s||0}));
+  if(r&&Array.isArray(r.weak))o.weak=r.weak.filter(w=>w&&K[w.k]&&Array.isArray(w.p)).map(w=>({k:w.k,p:w.p,s:+w.s||0,t:typeof w.t==="string"?w.t:""}));
   return o};
 let rec=norm(null);
 try{rec=norm(JSON.parse(localStorage.getItem(LS)||"null"))}catch(e){}
@@ -407,9 +407,12 @@ function newRound(){
   let list=[];
   if(P.unit==="weak")list=shuffle(rec.weak).slice(0,10).map(w=>({k:w.k,p:w.p}));
   else{
-    const ks=shuffle(enabled(unitOf(P.unit))),seen=new Set();
-    for(let i=0;i<10;i++){const k=ks[i%ks.length];let p,g=0;do{p=K[k].g()}while(seen.has(keyOf(k,p))&&g++<30);seen.add(keyOf(k,p));list.push({k,p})}
-    list=shuffle(list);
+    // にがての うち 出す日が来たものを、同じ単元を先に 3もんまで まぜる（ふくしゅう）
+    const due=rec.weak.filter(w=>(w.t||"")<=today()),inU=new Set(unitOf(P.unit).kinds.map(x=>x[0]));
+    const rv=[...shuffle(due.filter(w=>inU.has(w.k))),...shuffle(due.filter(w=>!inU.has(w.k)))].slice(0,3).map(w=>({k:w.k,p:w.p,rv:1}));
+    const ks=shuffle(enabled(unitOf(P.unit))),seen=new Set(rv.map(x=>keyOf(x.k,x.p)));
+    for(let i=0;i<10-rv.length;i++){const k=ks[i%ks.length];let p,g=0;do{p=K[k].g()}while(seen.has(keyOf(k,p))&&g++<30);seen.add(keyOf(k,p));list.push({k,p})}
+    list=shuffle([...list,...rv]);
   }
   unhold();S={list,i:0,res:[],fix:0,t0:Date.now(),done:false,empty:!list.length};
   if(!S.empty)setupQ();
@@ -424,8 +427,9 @@ function record(first){
   rec.days[d]={o:dd.o+(first?1:0),n:dd.n+(first?0:1)};
   rec.kinds[it.k]={o:kk.o+(first?1:0),n:kk.n+(first?0:1)};
   const key=keyOf(it.k,it.p),ix=rec.weak.findIndex(w=>keyOf(w.k,w.p)===key);
-  if(!first){if(ix>=0)rec.weak[ix].s=0;else{rec.weak.push({k:it.k,p:it.p,s:0});if(rec.weak.length>60)rec.weak.shift()}}
-  else if(ix>=0){rec.weak[ix].s++;if(rec.weak[ix].s>=2)rec.weak.splice(ix,1)}
+  // まちがえたら あした、なおせたら 3日後に また出す
+  if(!first){if(ix>=0){rec.weak[ix].s=0;rec.weak[ix].t=today(-1)}else{rec.weak.push({k:it.k,p:it.p,s:0,t:today(-1)});if(rec.weak.length>60)rec.weak.shift()}}
+  else if(ix>=0){if(++rec.weak[ix].s>=2)rec.weak.splice(ix,1);else rec.weak[ix].t=today(-3)}
   save();
 }
 /* 1 回目に まちがえたら、2〜3.5 秒 数字も「こたえる」も押せない。ヒントを読まずに 数字を かえて 押しなおすのを防ぐ */
@@ -524,7 +528,7 @@ function renderQ(){
     go.textContent="もう いっかい";nf.hidden=true;return;
   }
   const q=S.q,it=S.list[S.i];
-  if(it.re)$("pl").innerHTML=`<span class="re">もういちど！ さっき まちがえた もんだい</span>`;else $("pl").textContent=`${KN[it.k].u.name}・${KN[it.k].n}　${S.i+1}もんめ`;
+  if(it.re)$("pl").innerHTML=`<span class="re">もういちど！ さっき まちがえた もんだい</span>`;else if(it.rv)$("pl").innerHTML=`<span class="re rv">ふくしゅう！ まえに まちがえた もんだい</span>`;else $("pl").textContent=`${KN[it.k].u.name}・${KN[it.k].n}　${S.i+1}もんめ`;
   $("q").innerHTML=q.html;
   $("q").querySelectorAll(".box").forEach(b=>{const i=+b.dataset.f;
     if(S.ph==="shown"){b.textContent=q.ans[i];b.className="box rv"}
