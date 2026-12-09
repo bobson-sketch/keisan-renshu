@@ -60,7 +60,7 @@ h1 svg{width:1.05em;height:1.05em;flex:none}
 .held{pointer-events:none;opacity:.55;transition:opacity .2s}
 .tm{display:block;height:5px;width:100%;border-radius:3px;background:var(--red);opacity:.45;margin:8px 0 2px;animation:tm linear forwards}@keyframes tm{to{width:0}}
 .dots i.r{border-style:dashed}
-.re{display:inline-block;padding:1px 12px;border-radius:99px;background:var(--red);color:#fff;font-weight:900;font-size:15px}.re.rv{background:#2f7de1}
+.re{display:inline-block;padding:1px 12px;border-radius:99px;background:var(--red);color:#fff;font-weight:900;font-size:15px}.re.rv{background:#2f7de1}.kf{margin:8px 0;padding:8px 14px;border-radius:16px;background:light-dark(#f3e8ff,#33204d);border:3px solid #8e5bd8}.kf b{display:block;font-size:20px;font-weight:900}.kf p{margin:2px 0}
 .gold{margin:6px 0 10px;padding:8px 14px;border-radius:16px;background:light-dark(#fff3c4,#4a3a08);border:3px solid #e8b400}.gold b{display:block;font-size:22px;font-weight:900}.gold p{margin:2px 0}
 .dots i.ng{border-color:var(--sub);background:repeating-linear-gradient(45deg,var(--line) 0 3px,var(--paper) 3px 6px)}
 .q{font-size:clamp(32px,5.2vw,52px);font-weight:900;line-height:1.7;font-variant-numeric:tabular-nums;word-break:keep-all;overflow-wrap:anywhere;padding-top:6px}
@@ -357,7 +357,7 @@ const enabled=u=>{const all=u.kinds.map(k=>k[0]),s=(P.kinds[u.id]||[]).filter(k=
 /* ---------- record + storage ---------- */
 const LS="keisan-rec-v1";
 const norm=r=>{const ok=x=>x&&typeof x==="object"&&!Array.isArray(x);
-  const o={v:1,days:ok(r&&r.days)?r.days:{},kinds:ok(r&&r.kinds)?r.kinds:{},gd:ok(r&&r.gd)?r.gd:{},weak:[],updated:(r&&+r.updated)||0};
+  const o={v:1,days:ok(r&&r.days)?r.days:{},kinds:ok(r&&r.kinds)?r.kinds:{},gd:ok(r&&r.gd)?r.gd:{},kf:ok(r&&r.kf)?r.kf:{},weak:[],updated:(r&&+r.updated)||0};
   if(r&&Array.isArray(r.weak))o.weak=r.weak.filter(w=>w&&K[w.k]&&Array.isArray(w.p)).map(w=>({k:w.k,p:w.p,s:+w.s||0,t:typeof w.t==="string"?w.t:""}));
   return o};
 let rec=norm(null);
@@ -380,6 +380,7 @@ function merge(a,b){
   const o=norm(null),tot=x=>x?(+x.o||0)+(+x.n||0):0;
   for(const key of["days","kinds"])for(const d of new Set([...Object.keys(a[key]),...Object.keys(b[key])]))o[key][d]=tot(b[key][d])>tot(a[key][d])?b[key][d]:a[key][d];
   for(const d of new Set([...Object.keys(a.gd),...Object.keys(b.gd)]))o.gd[d]=Math.max(+a.gd[d]||0,+b.gd[d]||0);
+  for(const d of new Set([...Object.keys(a.kf),...Object.keys(b.kf)]))o.kf[d]=Math.max(+a.kf[d]||0,+b.kf[d]||0);
   o.weak=(b.updated>a.updated?b:a).weak;
   o.updated=Math.max(a.updated,b.updated);return o;
 }
@@ -429,7 +430,8 @@ function record(first){
   const key=keyOf(it.k,it.p),ix=rec.weak.findIndex(w=>keyOf(w.k,w.p)===key);
   // まちがえたら あした、なおせたら 3日後に また出す
   if(!first){if(ix>=0){rec.weak[ix].s=0;rec.weak[ix].t=today(-1)}else{rec.weak.push({k:it.k,p:it.p,s:0,t:today(-1)});if(rec.weak.length>60)rec.weak.shift()}}
-  else if(ix>=0){if(++rec.weak[ix].s>=2)rec.weak.splice(ix,1);else rec.weak[ix].t=today(-3)}
+  // にがてを 2回つづけて 1回目で正解して 消えたら「にがて やっつけた」（rec.kf = { 日付: 数 }。スタンプちょうも読む）
+  else if(ix>=0){if(++rec.weak[ix].s>=2){rec.weak.splice(ix,1);it.kf=1;S.kf=(S.kf||0)+1;rec.kf[d]=(rec.kf[d]||0)+1}else{rec.weak[ix].t=today(-3);it.c1=1}}
   save();
 }
 /* 1 回目に まちがえたら、2〜3.5 秒 数字も「こたえる」も押せない。ヒントを読まずに 数字を かえて 押しなおすのを防ぐ */
@@ -523,7 +525,7 @@ function renderQ(){
     $("hs").innerHTML="";setPen(false);clearPen();
     $("fb").innerHTML=(S.gold?`<div class="gold"><b>🥇 きんの ハンコ！</b><p>${S.had?"きょうの きんの ハンコは もう もらって いるよ。また あした ねらおう。":"まなびの スタンプちょうに 1こ おまけ。1回目で ていねいに 計算したね。"}</p></div>`:"")+`${good===S.res.length?`<div class="res">${hanaSvg()}ぜんもん せいかい！</div>`:`<p class="mid">${good>=8?"よく できました！":"よく がんばったね！"}</p>`}
       <p>かかった 時間: ${Math.floor(sec/60)}分${sec%60}秒　（2回目で せいかい: ${S.res.filter(x=>x==="ok2").length}もん）</p>
-      ${S.fix?`<p>さいごに ${S.fix}もん なおしたね！</p>`:""}${!S.gold&&S.res.length>=10?`<p>1回目で 8もん せいかいすると、きんの ハンコが もらえるよ。</p>`:""}
+      ${S.kf?`<div class="kf"><b>💪 にがてを ${S.kf}こ やっつけた！</b><p>これまでに ぜんぶで ${Object.values(rec.kf).reduce((a,b)=>a+b,0)}こ</p></div>`:""}${S.fix?`<p>さいごに ${S.fix}もん なおしたね！</p>`:""}${!S.gold&&S.res.length>=10?`<p>1回目で 8もん せいかいすると、きんの ハンコが もらえるよ。</p>`:""}
       ${rec.weak.length?`<div class="acts"><button class="btn alt" id="toWeak">にがてを やる（${rec.weak.length}もん）</button></div>`:""}`;
     go.textContent="もう いっかい";nf.hidden=true;return;
   }
@@ -538,7 +540,7 @@ function renderQ(){
   $("hs").innerHTML=q.hs&&(P.hs||S.ph==="shown")?hiss(q.hs,S.ph==="shown"):"";
   setPen(P.pen);$("hwtip").hidden=!P.pen||!!$("hs").innerHTML||strokes.length>0;
   let fb="";
-  if(S.ph==="ok")fb=`<div class="res">${S.tries?"":hanaSvg()}せいかい！${S.tries?"（2回目）":""}</div>${q.note(S.v)?`<p>${q.note(S.v)}</p>`:""}${S.tries?`<div class="ex">${q.ex}</div>`:""}`;
+  if(S.ph==="ok")fb=`<div class="res">${S.tries?"":hanaSvg()}せいかい！${S.tries?"（2回目）":""}</div>${q.note(S.v)?`<p>${q.note(S.v)}</p>`:""}${S.tries?`<div class="ex">${q.ex}</div>`:""}${it.kf?`<div class="kf"><b>💪 にがて やっつけた！</b><p>まえに まちがえた もんだいが、2回 つづけて できたよ。</p></div>`:it.c1?`<p>にがて、あと 1回で やっつけられるよ！</p>`:""}`;
   else if(S.ph==="shown")fb=`<p class="mid">こたえは ${q.at(q.ans)}</p><p>きみの こたえ: ${q.at(S.mine)}</p><div class="ex">${q.ex}</div>`;
   else fb=S.msg;
   $("fb").innerHTML=fb;
