@@ -60,7 +60,7 @@ h1 svg{width:1.05em;height:1.05em;flex:none}
 .held{pointer-events:none;opacity:.55;transition:opacity .2s}
 .tm{display:block;height:5px;width:100%;border-radius:3px;background:var(--red);opacity:.45;margin:8px 0 2px;animation:tm linear forwards}@keyframes tm{to{width:0}}
 .dots i.r{border-style:dashed}
-.re{display:inline-block;padding:1px 12px;border-radius:99px;background:var(--red);color:#fff;font-weight:900;font-size:15px}.re.rv{background:#2f7de1}.kf{margin:8px 0;padding:8px 14px;border-radius:16px;background:light-dark(#f3e8ff,#33204d);border:3px solid #8e5bd8}.kf b{display:block;font-size:20px;font-weight:900}.kf p{margin:2px 0}
+.re{display:inline-block;padding:1px 12px;border-radius:99px;background:var(--red);color:#fff;font-weight:900;font-size:15px}.re.rv{background:#2f7de1}.re.kz{background:#e8890c}.kzb{margin:8px 0;padding:8px 14px;border-radius:16px;background:light-dark(#fff1dc,#43300f);border:3px solid #e8890c}.kzb.ok{background:light-dark(#e6f7ea,#123d22);border-color:#2fa84f}.kzb b{display:block;font-size:19px;font-weight:900}.kzb p{margin:2px 0}.kzr{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:4px 0}.kzr span{font-size:15px;line-height:1.35}.kzr .btn{flex:none;white-space:nowrap;min-height:40px;padding:4px 10px;font-size:14px}.kf{margin:8px 0;padding:8px 14px;border-radius:16px;background:light-dark(#f3e8ff,#33204d);border:3px solid #8e5bd8}.kf b{display:block;font-size:20px;font-weight:900}.kf p{margin:2px 0}
 .gold{margin:6px 0 10px;padding:8px 14px;border-radius:16px;background:light-dark(#fff3c4,#4a3a08);border:3px solid #e8b400}.gold b{display:block;font-size:22px;font-weight:900}.gold p{margin:2px 0}
 .dots i.ng{border-color:var(--sub);background:repeating-linear-gradient(45deg,var(--line) 0 3px,var(--paper) 3px 6px)}
 .q{font-size:clamp(32px,5.2vw,52px);font-weight:900;line-height:1.7;font-variant-numeric:tabular-nums;word-break:keep-all;overflow-wrap:anywhere;padding-top:6px}
@@ -185,6 +185,7 @@ details p{margin:6px 0}
     <div class="card"><h2>この1しゅうかん</h2><div class="week" id="wkd"></div></div>
     <div class="card"><h2>たんげんごとの せいかい</h2><div class="prog" id="pg"></div></div>
     <div class="card"><h2>にがて</h2><div class="wk"><span><b id="wcount">0</b> もん</span><button class="btn alt" id="goWeak">にがてを やる</button></div><p class="note2">まちがえた もんだいが たまります。2回 つづけて 1回目で せいかいすると きえます。まちがえた つぎの 日から、ふつうの 回にも「ふくしゅう」として 3もんまで まざります。</p></div>
+    <div class="card"><h2>まちがいの くせ</h2><div id="kzl"></div><p class="note2">この 1しゅうかんの まちがい方です。れんしゅうで 4もん いじょう 1回目で できると、きえます。</p></div>
     <div class="card"><details><summary>おうちの方へ</summary>
       <p>小学3年の計算をひととおり練習できます。小数（1/10の位）のたし算・ひき算、3〜4けたの筆算、かけ算（九九〜3けた×2けた）、わり算（九九・あまりあり・何十÷1けた）、分数（同じ分母のたし算・ひき算）、□を使った式、長さ・重さ・時間の単位です。上の「しゅるい」で出す問題をしぼれます。</p>
       <p>1回まちがえるとヒントを出して、もう一度答えられます。2回まちがえると答えと解き方を表示します。小数では「0.1がいくつ分」と小数点をそろえた筆算で説明します。</p>
@@ -357,7 +358,7 @@ const enabled=u=>{const all=u.kinds.map(k=>k[0]),s=(P.kinds[u.id]||[]).filter(k=
 /* ---------- record + storage ---------- */
 const LS="keisan-rec-v1";
 const norm=r=>{const ok=x=>x&&typeof x==="object"&&!Array.isArray(x);
-  const o={v:1,days:ok(r&&r.days)?r.days:{},kinds:ok(r&&r.kinds)?r.kinds:{},gd:ok(r&&r.gd)?r.gd:{},kf:ok(r&&r.kf)?r.kf:{},weak:[],updated:(r&&+r.updated)||0};
+  const o={v:1,days:ok(r&&r.days)?r.days:{},kinds:ok(r&&r.kinds)?r.kinds:{},gd:ok(r&&r.gd)?r.gd:{},kf:ok(r&&r.kf)?r.kf:{},mt:ok(r&&r.mt)?r.mt:{},mk:ok(r&&r.mk)?r.mk:{},kd:ok(r&&r.kd)?r.kd:{},weak:[],updated:(r&&+r.updated)||0};
   if(r&&Array.isArray(r.weak))o.weak=r.weak.filter(w=>w&&K[w.k]&&Array.isArray(w.p)).map(w=>({k:w.k,p:w.p,s:+w.s||0,t:typeof w.t==="string"?w.t:"",x:+w.x||0,q:typeof w.q==="string"?w.q:""}));
   return o};
 let rec=norm(null);
@@ -381,6 +382,9 @@ function merge(a,b){
   for(const key of["days","kinds"])for(const d of new Set([...Object.keys(a[key]),...Object.keys(b[key])]))o[key][d]=tot(b[key][d])>tot(a[key][d])?b[key][d]:a[key][d];
   for(const d of new Set([...Object.keys(a.gd),...Object.keys(b.gd)]))o.gd[d]=Math.max(+a.gd[d]||0,+b.gd[d]||0);
   for(const d of new Set([...Object.keys(a.kf),...Object.keys(b.kf)]))o.kf[d]=Math.max(+a.kf[d]||0,+b.kf[d]||0);
+  for(const d of new Set([...Object.keys(a.mt),...Object.keys(b.mt)])){const x=a.mt[d]||{},y=b.mt[d]||{};o.mt[d]={};for(const z of new Set([...Object.keys(x),...Object.keys(y)]))o.mt[d][z]=Math.max(+x[z]||0,+y[z]||0)}
+  for(const z of new Set([...Object.keys(a.mk),...Object.keys(b.mk)])){const x=a.mk[z]||{},y=b.mk[z]||{};o.mk[z]={};for(const k of new Set([...Object.keys(x),...Object.keys(y)]))o.mk[z][k]=Math.max(+x[k]||0,+y[k]||0)}
+  for(const z of new Set([...Object.keys(a.kd),...Object.keys(b.kd)]))o.kd[z]=(a.kd[z]||"")>(b.kd[z]||"")?a.kd[z]:b.kd[z];
   o.weak=(b.updated>a.updated?b:a).weak;
   o.updated=Math.max(a.updated,b.updated);return o;
 }
@@ -399,6 +403,42 @@ async function connect(){
     saveLocal();renderTabs();renderRec();
     if(JSON.stringify(rec)!==before&&rec.updated)pushNow();else setStore("cloud");
   }catch(e){clearTimeout(timer);db=null;setStore("local")}
+}
+
+/* ---------- まちがいの くせ ---------- */
+/* 1回目に まちがえた 答えから、よくある まちがい方を 見分ける。c くり上がり わすれ・b くり下がり・d 小数点の ずれ・s かけ算の ずらし わすれ・
+   m かけ算の くり上がり わすれ・kN Nのだんの 九九・r あまりが 大きすぎ・f 分母も たす。見分けられない まちがいは 数えない */
+const DK=new Set(["da","ds","di"]);
+const ncMul=(a,b)=>{let r=0,p=1;while(a>=10){r+=((a%10)*b%10)*p;a=Math.floor(a/10);p*=10}return r+a*b*p};
+const KZ={c:["くり上がりを わすれる","くり上がりの ある たし算"],b:["くり下がりを まちがえる","くり下がりの ある ひき算"],d:["小数点の いちが ずれる","小数点を そろえる 計算"],
+  s:["かける数の 十のくらいの 答えを ずらさない","2けたを かける ひっ算"],m:["かけ算の くり上がりを たし わすれる","くり上がりの ある かけ算"],r:["あまりが わる数より 大きい","あまりの ある わり算"],f:["分母も たして しまう","分数の たし算・ひき算"]};
+const kzName=z=>z[0]==="k"?[`${z.slice(1)}のだんの 九九`,`${z.slice(1)}のだんの 九九`]:KZ[z]||[z,z];
+function kzOf(it,v){
+  const k=it.k,p=it.p;if(!Array.isArray(p))return"";
+  if(k==="kk"){const[,a,b]=p;return a>1&&a<10&&b>1&&b<10?"k"+a:""}
+  if(k==="wr")return pInt(v[1])>=p[1]?"r":"";
+  if(k==="fa"||k==="fs")return p[0]==="+"&&pInt(v[1])===p[3]*2?"f":"";
+  if(typeof p[0]!=="string"||!["+","-","*"].includes(p[0]))return"";
+  const[op,a,b]=p,dec=DK.has(k),u=dec?pDec(v[0]):pInt(v[0]),res=op==="+"?a+b:op==="-"?a-b:a*b;if(u===res||isNaN(u))return"";
+  if(dec&&op!=="*"){const da=+fmtD(a).replace(".",""),db=+fmtD(b).replace(".",""),m=op==="+"?da+db:da-db;if(m!==res&&(u===m||u===m*10))return"d"}
+  if(op!=="*"&&a>=10&&b>=10){const n=dw(a,b,op);if(n!==res&&u===n)return op==="+"?"c":"b"}
+  if(op==="*"&&b>=10&&u===a*(b%10)+a*Math.floor(b/10))return"s";
+  if(op==="*"&&b<10&&a>=10){const n=ncMul(a,b);if(n!==res&&u===n)return"m"}
+  return"";
+}
+// くせ なおしの もんだいを つくる条件
+const KZP={c:p=>p[0]==="+"&&dw(p[1],p[2],"+")!==p[1]+p[2],b:p=>p[0]==="-"&&dw(p[1],p[2],"-")!==p[1]-p[2],m:p=>ncMul(p[1],p[2])!==p[1]*p[2]};
+const KZK={c:["an","a3","k4"],b:["an","s3","k4"],d:["da","ds","di"],s:["k22","k32"],m:["k21","k31"],r:["wr"],f:["fa","fs"]};
+const kzWeek=()=>{const o={};for(let i=0;i<7;i++)for(const[z,n]of Object.entries(rec.mt[today(i)]||{}))o[z]=(o[z]||0)+(+n||0);return o};
+const kzLast=z=>Object.keys(rec.mt).filter(d=>(rec.mt[d]||{})[z]>0).sort().pop()||"";
+// この1しゅうかんの くせ（れんしゅうで よくできた あとに まちがえて いないものは のぞく）。多い じゅん
+const kzList=()=>Object.entries(kzWeek()).filter(([z])=>!((rec.kd[z]||"")>=kzLast(z))).sort((a,b)=>b[1]-a[1]);
+function kzMark(it,v){const z=kzOf(it,v);if(!z)return;const d=today();rec.mt[d]=rec.mt[d]||{};rec.mt[d][z]=(rec.mt[d][z]||0)+1;const m=rec.mk[z]=rec.mk[z]||{};m[it.k]=(m[it.k]||0)+1}
+function kzRound(z){
+  const ks=z[0]==="k"?["kk"]:[...new Set([...Object.keys(rec.mk[z]||{}),...(KZK[z]||[])])].filter(k=>K[k]),ok=KZP[z]||(()=>true),seen=new Set(),list=[];
+  for(let g=0;list.length<5&&g<2000;g++){const k=pickA(ks),p=z[0]==="k"?["*",+z.slice(1),R(2,9)]:K[k].g();if(!ok(p)||seen.has(keyOf(k,p)))continue;seen.add(keyOf(k,p));list.push({k,p})}
+  unhold();S={list,i:0,res:[],fix:0,t0:Date.now(),done:false,empty:!list.length,kz:z};
+  if(!S.empty)setupQ();render();$("q").scrollIntoView({behavior:"smooth",block:"center"});
 }
 
 /* ---------- round ---------- */
@@ -449,7 +489,7 @@ function submit(){
   const q=S.q;
   if(S.v.some(x=>x==="")){S.msg=`<p class="mid">□ を ぜんぶ うめてね</p>`;S.af=S.v.findIndex(x=>x==="");render();shake();return}
   if(q.chk(S.v)){S.ph="ok";mark(S.tries?"ok2":"ok");record(!S.tries)}
-  else if(!S.tries){S.tries=1;const h=q.hint(S.v)||("もう いちど 計算して みよう。"+(q.hs&&!P.hs?"「ひっさん」を つかうと くらいが そろうよ。":""));S.msg=`<p class="mid">ちがうよ。もう いちど！</p><p>${h}</p>`;render();shake();hold();return}
+  else if(!S.tries){S.tries=1;kzMark(S.list[S.i],S.v);save();const h=q.hint(S.v)||("もう いちど 計算して みよう。"+(q.hs&&!P.hs?"「ひっさん」を つかうと くらいが そろうよ。":""));S.msg=`<p class="mid">ちがうよ。もう いちど！</p><p>${h}</p>`;render();shake();hold();return}
   else{S.ph="shown";S.mine=S.v.slice();mark("ng");record(false)}
   render();$("go").focus({preventScroll:true});
 }
@@ -527,12 +567,12 @@ function renderQ(){
     $("hs").innerHTML="";setPen(false);clearPen();
     $("fb").innerHTML=(S.gold?`<div class="gold"><b>🥇 きんの ハンコ！</b><p>${S.had?"きょうの きんの ハンコは もう もらって いるよ。また あした ねらおう。":"まなびの スタンプちょうに 1こ おまけ。1回目で ていねいに 計算したね。"}</p></div>`:"")+`${good===S.res.length?`<div class="res">${hanaSvg()}ぜんもん せいかい！</div>`:`<p class="mid">${good>=8?"よく できました！":"よく がんばったね！"}</p>`}
       <p>かかった 時間: ${Math.floor(sec/60)}分${sec%60}秒　（2回目で せいかい: ${S.res.filter(x=>x==="ok2").length}もん）</p>
-      ${S.kf?`<div class="kf"><b>💪 にがてを ${S.kf}こ やっつけた！</b><p>これまでに ぜんぶで ${Object.values(rec.kf).reduce((a,b)=>a+b,0)}こ</p></div>`:""}${S.fix?`<p>さいごに ${S.fix}もん なおしたね！</p>`:""}${!S.gold&&S.res.length>=10?`<p>1回目で 8もん せいかいすると、きんの ハンコが もらえるよ。</p>`:""}
+      ${S.kf?`<div class="kf"><b>💪 にがてを ${S.kf}こ やっつけた！</b><p>これまでに ぜんぶで ${Object.values(rec.kf).reduce((a,b)=>a+b,0)}こ</p></div>`:""}${S.fix?`<p>さいごに ${S.fix}もん なおしたね！</p>`:""}${kzBox()}${!S.gold&&S.res.length>=10?`<p>1回目で 8もん せいかいすると、きんの ハンコが もらえるよ。</p>`:""}
       ${rec.weak.length?`<div class="acts"><button class="btn alt" id="toWeak">にがてを やる（${rec.weak.length}もん）</button></div>`:""}`;
     go.textContent="もう いっかい";nf.hidden=true;return;
   }
   const q=S.q,it=S.list[S.i];
-  if(it.re)$("pl").innerHTML=`<span class="re">もういちど！ さっき まちがえた もんだい</span>`;else if(it.rv)$("pl").innerHTML=`<span class="re rv">ふくしゅう！ まえに まちがえた もんだい</span>`;else $("pl").textContent=`${KN[it.k].u.name}・${KN[it.k].n}　${S.i+1}もんめ`;
+  if(it.re)$("pl").innerHTML=`<span class="re">もういちど！ さっき まちがえた もんだい</span>`;else if(it.rv)$("pl").innerHTML=`<span class="re rv">ふくしゅう！ まえに まちがえた もんだい</span>`;else if(S.kz)$("pl").innerHTML=`<span class="re kz">くせなおし</span> ${kzName(S.kz)[1]}　${S.i+1}もんめ`;else $("pl").textContent=`${KN[it.k].u.name}・${KN[it.k].n}　${S.i+1}もんめ`;
   $("q").innerHTML=q.html;
   $("q").querySelectorAll(".box").forEach(b=>{const i=+b.dataset.f;
     if(S.ph==="shown"){b.textContent=q.ans[i];b.className="box rv"}
@@ -549,6 +589,14 @@ function renderQ(){
   nf.hidden=S.ph!=="ask"||q.ans.length<2;
   go.textContent=S.ph==="ask"?"こたえる":S.i+1<S.list.length?"つぎへ →":"けっかを みる";
 }
+// 結果の画面に出す「まちがいの くせ」。くせなおしの回なら その けっか
+function kzBox(){
+  if(S.kz){const g=S.res.filter(x=>x==="ok").length,n=S.res.length,nm=kzName(S.kz)[0];
+    if(n>=4&&g>=n-1){rec.kd[S.kz]=today();save();return`<div class="kzb ok"><b>🔍 くせ なおし できた！</b><p>「${nm}」の もんだいを ${g}もん 1回目で せいかい。</p></div>`}
+    return`<div class="kzb"><b>🔍 くせなおし ${g} / ${n}</b><p>「${nm}」は あと すこし。ヒントを よんで もう いちど やって みよう。</p><div class="acts"><button class="btn alt" data-kz="${S.kz}">もう いちど（5もん）</button></div></div>`}
+  const l=kzList().filter(([,n])=>n>=2)[0];if(!l)return"";const[z,n]=l,nm=kzName(z);
+  return`<div class="kzb"><b>🔍 まちがいの くせ</b><p>この 1しゅうかんで「${nm[0]}」まちがいが ${n}回 あったよ。</p><div class="acts"><button class="btn alt" data-kz="${z}">${nm[1]}の れんしゅう（5もん）</button></div></div>`;
+}
 function renderRec(){
   const t=rec.days[today()]||{o:0,n:0};
   $("tok").textContent=String(t.o);$("tall").textContent=t.o+t.n?`（${t.o+t.n}もん ちゅう）`:"";
@@ -558,6 +606,7 @@ function renderRec(){
   $("pg").innerHTML=UNITS.map(u=>{let o=0,n=0;u.kinds.forEach(([id])=>{const x=rec.kinds[id];if(x){o+=+x.o||0;n+=+x.n||0}});const all=o+n;
     return`<div class="row"><span>${u.name}</span><div class="meter"><i style="width:${all?(o/all*100).toFixed(1):0}%"></i></div><span class="v">${all?`${o}/${all}`:"—"}</span></div>`}).join("");
   $("wcount").textContent=String(rec.weak.length);$("goWeak").disabled=!rec.weak.length;
+  const kl=kzList();$("kzl").innerHTML=kl.length?kl.map(([z,n])=>`<div class="kzr"><span>${kzName(z)[0]} <b>${n}回</b></span><button class="btn alt" data-kz="${z}">れんしゅう</button></div>`).join(""):`<p class="note2">まだ ないよ。まちがえた 答えから、よくある まちがい方を 見つけて ここに 出すよ。</p>`;
 }
 
 /* ---------- handwriting over the hissan ---------- */
@@ -616,7 +665,8 @@ $("hsBtn").addEventListener("click",()=>{P.hs=!P.hs;savePrefs();render()});
 $("penBtn").addEventListener("click",()=>{P.pen=!P.pen;savePrefs();render()});
 $("pad").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;if(b.id==="go")submit();else if(b.dataset.k)press(b.dataset.k)});
 $("q").addEventListener("click",e=>{const b=e.target.closest(".box");if(!b||!S||S.ph!=="ask")return;S.af=+b.dataset.f;renderQ()});
-$("fb").addEventListener("click",e=>{if(e.target.closest("#toWeak")){P.unit="weak";savePrefs();newRound()}});
+$("fb").addEventListener("click",e=>{if(e.target.closest("#toWeak")){P.unit="weak";savePrefs();newRound()}const z=e.target.closest("[data-kz]");if(z)kzRound(z.dataset.kz)});
+$("kzl").addEventListener("click",e=>{const z=e.target.closest("[data-kz]");if(z)kzRound(z.dataset.kz)});
 $("goWeak").addEventListener("click",()=>{P.unit="weak";savePrefs();newRound();$("q").scrollIntoView({behavior:"smooth",block:"center"})});
 document.addEventListener("keydown",e=>{
   if(e.metaKey||e.ctrlKey||e.altKey)return;
