@@ -358,7 +358,7 @@ const enabled=u=>{const all=u.kinds.map(k=>k[0]),s=(P.kinds[u.id]||[]).filter(k=
 const LS="keisan-rec-v1";
 const norm=r=>{const ok=x=>x&&typeof x==="object"&&!Array.isArray(x);
   const o={v:1,days:ok(r&&r.days)?r.days:{},kinds:ok(r&&r.kinds)?r.kinds:{},gd:ok(r&&r.gd)?r.gd:{},kf:ok(r&&r.kf)?r.kf:{},weak:[],updated:(r&&+r.updated)||0};
-  if(r&&Array.isArray(r.weak))o.weak=r.weak.filter(w=>w&&K[w.k]&&Array.isArray(w.p)).map(w=>({k:w.k,p:w.p,s:+w.s||0,t:typeof w.t==="string"?w.t:""}));
+  if(r&&Array.isArray(r.weak))o.weak=r.weak.filter(w=>w&&K[w.k]&&Array.isArray(w.p)).map(w=>({k:w.k,p:w.p,s:+w.s||0,t:typeof w.t==="string"?w.t:"",x:+w.x||0,q:typeof w.q==="string"?w.q:""}));
   return o};
 let rec=norm(null);
 try{rec=norm(JSON.parse(localStorage.getItem(LS)||"null"))}catch(e){}
@@ -429,7 +429,9 @@ function record(first){
   rec.kinds[it.k]={o:kk.o+(first?1:0),n:kk.n+(first?0:1)};
   const key=keyOf(it.k,it.p),ix=rec.weak.findIndex(w=>keyOf(w.k,w.p)===key);
   // まちがえたら あした、なおせたら 3日後に また出す
-  if(!first){if(ix>=0){rec.weak[ix].s=0;rec.weak[ix].t=today(-1)}else{rec.weak.push({k:it.k,p:it.p,s:0,t:today(-1)});if(rec.weak.length>60)rec.weak.shift()}}
+  // x = まちがえた回数、q = 問題の式（まなびの「今週のようす」で「なかなか消えない にがて」を出す）
+  const qt=KN[it.k].n+"： "+S.q.html.replace(/<[^>]*>/g," ").replace(/\s+/g," ").trim();
+  if(!first){if(ix>=0){const w=rec.weak[ix];w.s=0;w.t=today(-1);w.x=(w.x||1)+1;if(!w.q)w.q=qt}else{rec.weak.push({k:it.k,p:it.p,s:0,t:today(-1),x:1,q:qt});if(rec.weak.length>60)rec.weak.shift()}}
   // にがてを 2回つづけて 1回目で正解して 消えたら「にがて やっつけた」（rec.kf = { 日付: 数 }。スタンプちょうも読む）
   else if(ix>=0){if(++rec.weak[ix].s>=2){rec.weak.splice(ix,1);it.kf=1;S.kf=(S.kf||0)+1;rec.kf[d]=(rec.kf[d]||0)+1}else{rec.weak[ix].t=today(-3);it.c1=1}}
   save();
